@@ -16,48 +16,49 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
+
 # Projeto: clone do TabNews
 
-Este repositório é um **clone do TabNews** (https://www.tabnews.com.br), criado por Filipe Deschamps e pela comunidade. O objetivo é recriar o produto e aprender com ele, desenvolvendo com apoio de IA.
+Este repositório é um **clone do TabNews** (https://www.tabnews.com.br), criado por Filipe Deschamps, desenvolvido com apoio de IA.
 
 ## O que é o TabNews
 
-- Uma comunidade brasileira de tecnologia, feita para publicar **conteúdos de valor concreto para quem trabalha com tecnologia**: notícias, artigos, tutoriais, recomendações de ferramentas e perguntas bem formuladas.
-- Publicações apenas comerciais não são permitidas. Manipular a reputação, por exemplo republicando um conteúdo mal avaliado para ganhar visibilidade, é tratado como abuso.
-- O código original é aberto: https://github.com/filipedeschamps/tabnews.com.br. Use esse repositório como referência de comportamento e de arquitetura, mas escreva o código deste clone do zero e não copie trechos de lá.
+Fontes: FAQ oficial (https://www.tabnews.com.br/faq) e README do repositório oficial (https://github.com/filipedeschamps/tabnews.com.br).
+
+- Um site focado na comunidade de tecnologia, onde os usuários publicam conteúdos e comentários para debater e compartilhar conhecimento.
+- Proposta: **conteúdos de valor concreto para quem trabalha com tecnologia**. Valem notícias, artigos, tutoriais, recomendações, sugestões de softwares e ferramentas e perguntas bem formuladas, sempre sobre tecnologia.
+- Publicações com foco exclusivamente comercial são proibidas. Republicar um conteúdo mal avaliado para ganhar atenção é tratado como manipulação das avaliações e pode levar a banimento.
+- O código original é aberto. Use-o como referência, mas escreva o código deste clone do zero, sem copiar trechos.
 
 ## Conceitos do domínio
 
-- **Conteúdo** é a entidade central. Publicações e comentários são o mesmo tipo de entidade: um comentário é só um conteúdo com um conteúdo pai, o que forma uma árvore. O texto é escrito em Markdown.
-- **Endereço do conteúdo**: cada um é identificado pelo autor e por um slug, no formato `/{username}/{slug}`.
-- **Usuários** criam conta, ativam por e-mail, fazem login (sessão), recuperam a senha e têm uma página de perfil pública.
-- **Reputação e qualificação**: os usuários avaliam conteúdos de outros usuários de forma positiva ou negativa. Isso mexe em duas moedas internas:
-  - **TabCoins** medem a reputação do autor e do conteúdo;
-  - **TabCash** é ganho ao participar das avaliações e usado em recursos como publicações patrocinadas.
-  As regras exatas (custos, recompensas, limites) mudam com o tempo. Consulte o FAQ oficial (https://www.tabnews.com.br/faq) em vez de supor valores.
+- **Tudo é conteúdo**: publicações e comentários são tratados como conteúdo.
+- **TabCoins e TabCash**: os usuários avaliam conteúdos de outros usuários de forma positiva ou negativa.
+  - TabCoins medem a reputação.
+  - TabCash é ganho ao avaliar e é usado em publicações patrocinadas.
+
+  As regras exatas (custos e recompensas) mudam com o tempo. Consulte o FAQ oficial em vez de supor valores.
 - **Feeds**:
-  - **Relevantes** (página inicial): ordena por uma combinação de quão recente é a publicação, quantas avaliações positivas recebeu e quanto engajamento gerou;
-  - **Recentes**: ordem cronológica, com paginação e feed RSS.
-- **Permissões por funcionalidade**: o que cada usuário pode fazer depende de "features" atribuídas a ele, como criar conteúdo ou ler a sessão, e não de papéis fixos. Usuários não ativados, ativados, moderadores e banidos têm conjuntos diferentes de features.
+  - **Relevantes** (página inicial): ordena levando em conta quão recente é a publicação, as avaliações positivas e o engajamento nos comentários.
+  - **Recentes**: lista cronológica, com feed RSS.
+  - Publicações patrocinadas aparecem no topo dos dois feeds.
 
-## Arquitetura de referência (projeto original)
+## Arquitetura do projeto original (apenas referência)
 
-- **Next.js** cuida das páginas e da API REST versionada (`/api/v1/...`). Existe um endpoint de status em `/api/v1/status`.
-- **Banco relacional** (PostgreSQL), com **migrations** versionadas no repositório.
-- **Infraestrutura local com Docker Compose**: banco de dados e um servidor de e-mail falso para testar envios.
-- **Organização em camadas**: `pages/` (rotas e API), `models/` (regras de negócio e acesso a dados), `infra/` (banco, e-mail, migrations), `errors/` (erros padronizados), `tests/` (principalmente testes de integração contra a API).
-- **Qualidade**: lint, formatação automática e commits padronizados.
+Isto descreve o TabNews original. Não é uma decisão já tomada para este clone.
 
-Siga essa organização à medida que o clone crescer, adaptando à versão do Next.js instalada (veja o aviso no início deste arquivo).
+- Node.js. Docker Compose sobe os serviços locais: banco de dados e um servidor de e-mail de desenvolvimento.
+- Banco PostgreSQL, com migrations feitas com `node-pg-migrate` em `infra/migrations` (dependências `pg` e `node-pg-migrate` no `package.json` original).
+- API com endpoint de status em `/api/v1/status`.
+- Pastas principais: `errors`, `infra`, `interface`, `models`, `pages`, `queries`, `tests`.
 
-## Regras para este clone
+## Regras de segurança para este clone
 
-- **Segredos** como credenciais de banco, chaves SMTP e salts ficam só em variáveis de ambiente. Nunca coloque segredos fixos no código e nunca faça commit de `.env` com valores reais. Contas de exemplo do ambiente de desenvolvimento não podem existir em produção.
-- **Banco de dados**: use sempre queries parametrizadas e nunca concatene entrada do usuário em SQL.
-- **Markdown e XSS**: o Markdown dos usuários precisa ser sanitizado antes de ser renderizado.
-- **Senhas** são guardadas com um hash forte e lento (por exemplo bcrypt ou argon2), nunca em texto puro.
-- **Sessões** usam um token aleatório e opaco, guardado em um cookie `HttpOnly`, `Secure` e `SameSite`, com expiração e revogação no logout.
-- **Autorização** é verificada no servidor em toda rota, incluindo a posse do recurso, para impedir que alguém edite o conteúdo de outro usuário trocando o ID (IDOR).
-- **Erros** retornam ao cliente em um formato padronizado e genérico, sem stack trace nem detalhes da infraestrutura. Os detalhes vão só para o log.
-- **Cabeçalhos de segurança**: mantenha os de `next.config.js` (CSP, HSTS, X-Frame-Options etc.) e ajuste o CSP com cuidado quando surgirem novas origens.
-- **Idioma**: textos da interface, mensagens de commit e nomes do domínio ficam em português, como no projeto original.
+- **Segredos**: credenciais e chaves ficam só em variáveis de ambiente. Nunca coloque segredos fixos no código e nunca faça commit de `.env` com valores reais. Contas de exemplo do ambiente de desenvolvimento não podem existir em produção.
+- **Banco de dados**: use sempre queries parametrizadas e nunca concatene entrada do usuário em consultas.
+- **XSS**: todo conteúdo enviado por usuários precisa ser sanitizado antes de ser renderizado.
+- **Senhas**: guardadas com um hash forte e lento (por exemplo bcrypt ou argon2), nunca em texto puro.
+- **Sessões**: usam um token aleatório em um cookie `HttpOnly`, `Secure` e `SameSite`, com expiração.
+- **Autorização**: verificada no servidor em toda rota, incluindo a posse do recurso, para impedir que alguém acesse ou altere o recurso de outro usuário trocando o ID (IDOR).
+- **Erros**: o usuário recebe mensagens genéricas, sem stack trace nem detalhes da infraestrutura.
+- **Cabeçalhos de segurança**: mantenha os de `next.config.js` (CSP, HSTS, X-Frame-Options etc.).
