@@ -19,6 +19,7 @@
   },
   "homepage": "https://github.com/MarceloHofartK/cloneTabNews#readme",
   "dependencies": {
+    "@fontsource/poppins": "^5.3.1",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-confetti": "^6.4.0",

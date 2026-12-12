@@ -7,10 +7,14 @@ const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
 
 const TABNEWS_URL = "https://www.tabnews.com.br";
 const CONFETTI_DURATION_MS = 6000;
+const CONFETTI_COLORS = ["#6bff50", "#4ee640", "#5310c7", "#8a5cf6", "#f8f7ff"];
+
+const CACHE_TTL_MS = 60_000;
+let cachedCount = { value: null, expiresAt: 0 };
 
 // Busca no servidor, para o navegador não falar direto com a API externa
 // (o CSP mantém connect-src restrito a 'self').
-export async function getStaticProps() {
+async function fetchTotalPosts() {
   let totalPosts = null;
 
   try {
@@ -31,8 +35,23 @@ export async function getStaticProps() {
     totalPosts = null;
   }
 
-  // Regera a página no máximo uma vez por minuto.
-  return { props: { totalPosts }, revalidate: 60 };
+  return totalPosts;
+}
+
+// Renderizada a cada requisição: o nonce do CSP (proxy.js) muda a cada vez.
+// A contagem fica em cache por 1 minuto para não sobrecarregar a API.
+export async function getServerSideProps() {
+  if (Date.now() >= cachedCount.expiresAt) {
+    const value = await fetchTotalPosts();
+    // Em caso de falha, mantém o último valor bom e tenta de novo na
+    // próxima requisição.
+    cachedCount =
+      value === null
+        ? { value: cachedCount.value, expiresAt: 0 }
+        : { value, expiresAt: Date.now() + CACHE_TTL_MS };
+  }
+
+  return { props: { totalPosts: cachedCount.value } };
 }
 
 function useWindowSize() {
@@ -82,42 +101,74 @@ export default function Home({ totalPosts }) {
           height={height}
           recycle={raining}
           numberOfPieces={250}
+          colors={CONFETTI_COLORS}
+          style={{ position: "fixed", zIndex: 10 }}
           onConfettiComplete={() => setShowConfetti(false)}
         />
       )}
 
-      <main className="construction">
-        <span className="construction__icon" aria-hidden="true">
-          🚧
-        </span>
-        <h1>Em construção</h1>
-        <p className="construction__lead">
-          Estamos reconstruindo o projeto do zero utilizando Inteligência
-          Artificial.
-        </p>
+      <div className="page">
+        <header className="topbar">
+          <span className="brand">
+            TabNews<span className="brand__dot">.</span>
+            <small>clone</small>
+          </span>
+          <span className="topbar__status">v0 · em obras</span>
+        </header>
 
-        <section className="construction__stats" aria-live="polite">
-          {totalPosts !== null ? (
-            <>
-              <strong>{totalPosts.toLocaleString("pt-BR")}</strong>
-              <span>publicações no TabNews oficial</span>
-            </>
-          ) : (
-            <span>
-              Não foi possível carregar o número de publicações agora.
+        <main className="hero">
+          <div className="hero__text">
+            <p className="eyebrow">Em construção</p>
+
+            <h1 className="hero__title">
+              Estamos reconstruindo o projeto utilizando{" "}
+              <mark>IA</mark>.
+            </h1>
+
+            <p className="hero__lead">
+              Este clone do TabNews está sendo escrito do zero, peça por
+              peça, com apoio de Inteligência Artificial. Enquanto a obra
+              não termina, a conversa continua no site oficial.
+            </p>
+
+            <a
+              className="button"
+              href={TABNEWS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Ir para o TabNews oficial
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <aside className="stat" aria-live="polite">
+            {totalPosts !== null ? (
+              <>
+                <span className="stat__value">
+                  {totalPosts.toLocaleString("pt-BR")}
+                </span>
+                <span className="stat__label">
+                  publicações já feitas no TabNews oficial
+                </span>
+              </>
+            ) : (
+              <span className="stat__label">
+                Não foi possível carregar o número de publicações agora.
+              </span>
+            )}
+            <span className="stat__source">
+              fonte: API pública do TabNews
             </span>
-          )}
-        </section>
+          </aside>
+        </main>
 
-        <a
-          className="construction__link"
-          href={TABNEWS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Visitar o TabNews oficial →
-        </a>
-      </main>
+        <div className="tape" aria-hidden="true" />
+
+        <footer className="footer">
+          Projeto de estudo inspirado no TabNews, sem vínculo oficial.
+        </footer>
+      </div>
     </>
   );
 }
