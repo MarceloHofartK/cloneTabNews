@@ -73,7 +73,14 @@ export default function Home() {
   const [scroll, setScroll] = useState(0); // 0..1 do progresso total da página
   const [scrollY, setScrollY] = useState(0);
   const [fotoOk, setFotoOk] = useState(true);
+  const refFoto = useRef(null);
   const [refTitulos, titulosVisiveis] = useRevelar();
+
+  // Se a foto falhou antes do React carregar, o onError não dispara: checa aqui.
+  useEffect(() => {
+    const img = refFoto.current;
+    if (img && img.complete && img.naturalWidth === 0) setFotoOk(false);
+  }, []);
 
   useEffect(() => {
     let ticking = false;
@@ -126,6 +133,7 @@ export default function Home() {
             {fotoOk ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
+                ref={refFoto}
                 src="/renato.jpg"
                 alt="Renato Gaúcho vestindo a camisa do Grêmio"
                 onError={() => setFotoOk(false)}
