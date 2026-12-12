@@ -1,0 +1,27 @@
+{
+  "name": "clonetabnews",
+  "version": "1.0.0",
+  "description": "Clone da tabNews do Deschamps usando IA",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MarceloHofartK/cloneTabNews.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/MarceloHofartK/cloneTabNews/issues"
+  },
+  "homepage": "https://github.com/MarceloHofartK/cloneTabNews#readme",
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "private": true
+}

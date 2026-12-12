@@ -1,0 +1,114 @@
+:root {
+  --azul: #0d80bf;
+  --preto: #0b0b0b;
+  --branco: #ffffff;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--preto);
+  color: var(--branco);
+  overflow-x: hidden;
+}
+
+/* Barra de progresso do scroll */
+.barra-progresso {
+  position: fixed; top: 0; left: 0; right: 0; height: 6px; z-index: 50;
+  transform-origin: left;
+  background: linear-gradient(90deg, var(--azul), var(--branco), var(--azul));
+}
+
+/* Listras tricolores que deslizam com o scroll */
+.listras-fundo {
+  position: fixed; inset: 0; z-index: -1; opacity: 0.12;
+  background-image: repeating-linear-gradient(
+    90deg,
+    var(--azul) 0 60px, var(--branco) 60px 66px,
+    var(--preto) 66px 126px, var(--branco) 126px 132px
+  );
+}
+
+main { position: relative; }
+
+/* Herói */
+.heroi {
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.5rem; text-align: center; padding: 2rem;
+}
+.foto { will-change: transform, opacity; }
+.foto img, .foto svg {
+  width: min(320px, 70vw); height: auto; display: block;
+  border-radius: 24px;
+  box-shadow: 0 0 0 6px var(--azul), 0 20px 60px rgba(13, 128, 191, 0.5);
+  background: #1a1a1a;
+}
+.heroi h1 {
+  font-size: clamp(3rem, 12vw, 7rem); font-weight: 900; letter-spacing: 0.05em;
+  text-transform: uppercase;
+  background: linear-gradient(90deg, var(--azul), var(--branco), var(--azul));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.subtitulo { font-size: 1.4rem; letter-spacing: 0.3em; text-transform: uppercase; }
+.dica { margin-top: 1rem; opacity: 0.7; animation: pular 1.6s infinite; }
+@keyframes pular { 50% { transform: translateY(8px); } }
+
+/* Texto centralizado */
+.texto-central {
+  min-height: 90vh; max-width: 720px; margin: 0 auto; padding: 4rem 1.5rem;
+  display: flex; flex-direction: column; justify-content: center;
+  text-align: center; gap: 1.5rem;
+}
+.texto-central h2 { font-size: clamp(2rem, 6vw, 3.5rem); color: var(--azul); }
+.texto-central p { font-size: 1.2rem; line-height: 1.8; }
+
+/* Revelar ao rolar */
+.revelar {
+  opacity: 0; transform: translateY(50px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.revelar.visivel { opacity: 1; transform: none; }
+
+/* Títulos */
+.titulos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem; max-width: 1000px; margin: 0 auto; padding: 4rem 1.5rem;
+}
+.cartao {
+  background: rgba(13, 128, 191, 0.15); border: 2px solid var(--azul);
+  border-radius: 16px; padding: 2rem 1rem; text-align: center;
+  opacity: 0; transform: scale(0.8) rotate(-4deg);
+  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(.2,1.6,.4,1);
+}
+.cartao.visivel { opacity: 1; transform: none; }
+.cartao:hover { transform: translateY(-6px) scale(1.03); background: rgba(13, 128, 191, 0.3); }
+.contador { display: block; font-size: 4rem; font-weight: 900; color: var(--azul); }
+.cartao h3 { margin: 0.5rem 0; }
+.cartao small { opacity: 0.7; }
+
+/* Linha do tempo */
+.linha-do-tempo {
+  max-width: 800px; margin: 0 auto; padding: 4rem 1.5rem; position: relative;
+  display: flex; flex-direction: column; gap: 2.5rem;
+}
+.linha-do-tempo h2 { text-align: center; font-size: 2.5rem; margin-bottom: 1rem; }
+.linha-do-tempo .revelar {
+  background: #151515; border-left: 6px solid var(--azul);
+  padding: 1.25rem 1.5rem; border-radius: 12px; width: min(100%, 420px);
+}
+.linha-do-tempo .esq { align-self: flex-start; transform: translateX(-80px); }
+.linha-do-tempo .dir { align-self: flex-end; transform: translateX(80px); }
+.linha-do-tempo .revelar.visivel { transform: none; }
+.ano { font-size: 1.8rem; font-weight: 900; color: var(--azul); }
+
+footer { min-height: 60vh; display: flex; align-items: center; justify-content: center; }
+.grito { font-size: clamp(2rem, 7vw, 4rem); font-weight: 900; text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .revelar, .cartao { opacity: 1; transform: none; }
+}
