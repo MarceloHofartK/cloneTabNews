@@ -1,0 +1,9 @@
+node_modules
+.next
+out
+build
+cache
+public
+package-lock.json
+.agents
+skills-lock.json
