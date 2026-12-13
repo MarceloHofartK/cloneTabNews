@@ -14,7 +14,7 @@
 
 body {
   min-height: 100vh;
-  font-family: Poppins, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   background: var(--purple-800);
   color: var(--paper);
   -webkit-font-smoothing: antialiased;
@@ -24,6 +24,7 @@ body {
 
 .page {
   min-height: 100vh;
+  font-family: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
   display: flex;
   flex-direction: column;
 }

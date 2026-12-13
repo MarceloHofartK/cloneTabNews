@@ -3,85 +3,94 @@ import Head from "next/head";
 import dynamic from "next/dynamic";
 
 // O confete usa <canvas> e o tamanho da janela, então só roda no navegador.
-const Confetti = dynamic(() => import("react-confetti"), { ssr: false });
+// O chunk só é baixado quando o confete for de fato exibido.
+const ConfettiOverlay = dynamic(() => import("../components/ConfettiOverlay"), {
+  ssr: false,
+});
 
 const TABNEWS_URL = "https://www.tabnews.com.br";
-const CONFETTI_DURATION_MS = 6000;
-const CONFETTI_COLORS = ["#6bff50", "#4ee640", "#5310c7", "#8a5cf6", "#f8f7ff"];
 
 const CACHE_TTL_MS = 60_000;
-let cachedCount = { value: null, expiresAt: 0 };
+// Depois de uma falha, espera um pouco antes de tentar a API de novo.
+const RETRY_AFTER_FAILURE_MS = 15_000;
+// A primeira busca (sem nenhum valor em cache) segura a resposta só por
+// pouco tempo; depois disso a página sai sem o número.
+const FIRST_FETCH_BUDGET_MS = 1500;
+const API_TIMEOUT_MS = 5000;
+
+const cache = { value: null, expiresAt: 0, inFlight: null };
 
 // Busca no servidor, para o navegador não falar direto com a API externa
 // (o CSP mantém connect-src restrito a 'self').
 async function fetchTotalPosts() {
-  let totalPosts = null;
-
   try {
     const response = await fetch(
       `${TABNEWS_URL}/api/v1/contents?page=1&per_page=1&strategy=new`,
-      { signal: AbortSignal.timeout(5000) },
+      { signal: AbortSignal.timeout(API_TIMEOUT_MS) },
     );
+    if (!response.ok) return null;
 
-    if (response.ok) {
-      const total = Number.parseInt(
-        response.headers.get("x-pagination-total-rows"),
-        10,
-      );
-      if (Number.isSafeInteger(total) && total >= 0) totalPosts = total;
-    }
+    // Só o cabeçalho interessa: descarta o corpo para liberar a conexão.
+    await response.body?.cancel();
+
+    const total = Number.parseInt(
+      response.headers.get("x-pagination-total-rows"),
+      10,
+    );
+    return Number.isSafeInteger(total) && total >= 0 ? total : null;
   } catch {
     // Falha na API externa: a página mostra uma mensagem genérica.
-    totalPosts = null;
+    return null;
   }
+}
 
-  return totalPosts;
+// Atualiza o cache, compartilhando uma única busca entre requisições
+// simultâneas.
+function refreshTotalPosts() {
+  if (!cache.inFlight) {
+    cache.inFlight = fetchTotalPosts()
+      .then((value) => {
+        if (value === null) {
+          // Mantém o último valor bom e só tenta de novo mais tarde.
+          cache.expiresAt = Date.now() + RETRY_AFTER_FAILURE_MS;
+        } else {
+          cache.value = value;
+          cache.expiresAt = Date.now() + CACHE_TTL_MS;
+        }
+      })
+      .finally(() => {
+        cache.inFlight = null;
+      });
+  }
+  return cache.inFlight;
 }
 
 // Renderizada a cada requisição: o nonce do CSP (proxy.js) muda a cada vez.
-// A contagem fica em cache por 1 minuto para não sobrecarregar a API.
+// Stale-while-revalidate: com um valor em cache, responde na hora e atualiza
+// em segundo plano; a API externa nunca atrasa a página por mais que
+// FIRST_FETCH_BUDGET_MS.
 export async function getServerSideProps() {
-  if (Date.now() >= cachedCount.expiresAt) {
-    const value = await fetchTotalPosts();
-    // Em caso de falha, mantém o último valor bom e tenta de novo na
-    // próxima requisição.
-    cachedCount =
-      value === null
-        ? { value: cachedCount.value, expiresAt: 0 }
-        : { value, expiresAt: Date.now() + CACHE_TTL_MS };
+  if (Date.now() >= cache.expiresAt) {
+    const refresh = refreshTotalPosts();
+    if (cache.value === null) {
+      await Promise.race([
+        refresh,
+        new Promise((resolve) => setTimeout(resolve, FIRST_FETCH_BUDGET_MS)),
+      ]);
+    }
   }
 
-  return { props: { totalPosts: cachedCount.value } };
-}
-
-function useWindowSize() {
-  const [size, setSize] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    const update = () =>
-      setSize({ width: window.innerWidth, height: window.innerHeight });
-    update();
-    window.addEventListener("resize", update);
-    return () => window.removeEventListener("resize", update);
-  }, []);
-
-  return size;
+  return { props: { totalPosts: cache.value } };
 }
 
 export default function Home({ totalPosts }) {
-  const { width, height } = useWindowSize();
-  const [raining, setRaining] = useState(true);
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    if (reducedMotion) return;
-
-    setShowConfetti(true);
-    const timer = setTimeout(() => setRaining(false), CONFETTI_DURATION_MS);
-    return () => clearTimeout(timer);
+    if (!reducedMotion) setShowConfetti(true);
   }, []);
 
   return (
@@ -95,16 +104,8 @@ export default function Home({ totalPosts }) {
         />
       </Head>
 
-      {showConfetti && width > 0 && (
-        <Confetti
-          width={width}
-          height={height}
-          recycle={raining}
-          numberOfPieces={250}
-          colors={CONFETTI_COLORS}
-          style={{ position: "fixed", zIndex: 10 }}
-          onConfettiComplete={() => setShowConfetti(false)}
-        />
+      {showConfetti && (
+        <ConfettiOverlay onComplete={() => setShowConfetti(false)} />
       )}
 
       <div className="page">
