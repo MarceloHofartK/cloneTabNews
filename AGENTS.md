@@ -16,7 +16,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-
 # Projeto: clone do TabNews
 
 Este repositório é um **clone do TabNews** (https://www.tabnews.com.br), criado por Filipe Deschamps, desenvolvido com apoio de IA.
@@ -38,6 +37,7 @@ Fontes: FAQ oficial (https://www.tabnews.com.br/faq) e README do repositório of
   - TabCash é ganho ao avaliar e é usado em publicações patrocinadas.
 
   As regras exatas (custos e recompensas) mudam com o tempo. Consulte o FAQ oficial em vez de supor valores.
+
 - **Feeds**:
   - **Relevantes** (página inicial): ordena levando em conta quão recente é a publicação, as avaliações positivas e o engajamento nos comentários.
   - **Recentes**: lista cronológica, com feed RSS.

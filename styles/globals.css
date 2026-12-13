@@ -1,4 +1,8 @@
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
 :root {
   /* Paleta "Branco + cobalto" */
@@ -16,17 +20,29 @@
 
 body {
   min-height: 100vh;
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: var(--accent); color: var(--on-accent); }
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
 
 .page {
   min-height: 100vh;
-  font-family: var(--font-poppins), system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    var(--font-poppins),
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   display: flex;
   flex-direction: column;
 }
@@ -46,7 +62,9 @@ body {
   letter-spacing: -0.02em;
 }
 
-.brand__dot { color: var(--accent); }
+.brand__dot {
+  color: var(--accent);
+}
 
 .brand small {
   margin-left: 0.5rem;
@@ -124,7 +142,9 @@ body {
   color: var(--on-accent);
   font-weight: 600;
   text-decoration: none;
-  transition: background 0.15s, box-shadow 0.15s;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
 }
 
 .button:hover {
@@ -189,12 +209,18 @@ body {
 }
 
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; }
-  .topbar__status { display: none; }
+  .hero {
+    grid-template-columns: 1fr;
+  }
+  .topbar__status {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     transition: none !important;
   }
 }

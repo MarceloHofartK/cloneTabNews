@@ -22,7 +22,11 @@ vi.mock("next/head", () => ({
 function mockMatchMedia(reducedMotion) {
   vi.stubGlobal(
     "matchMedia",
-    vi.fn().mockReturnValue({ matches: reducedMotion }),
+    vi.fn().mockReturnValue({
+      matches: reducedMotion,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }),
   );
 }
 

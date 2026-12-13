@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Head from "next/head";
 import dynamic from "next/dynamic";
 
@@ -83,15 +83,24 @@ export async function getServerSideProps() {
   return { props: { totalPosts: cache.value } };
 }
 
-export default function Home({ totalPosts }) {
-  const [showConfetti, setShowConfetti] = useState(false);
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
-  useEffect(() => {
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (!reducedMotion) setShowConfetti(true);
-  }, []);
+function subscribeToReducedMotion(onChange) {
+  const media = window.matchMedia(REDUCED_MOTION_QUERY);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+export default function Home({ totalPosts }) {
+  const [confettiDone, setConfettiDone] = useState(false);
+  // No servidor (e na hidratação) assume "movimento reduzido", então o
+  // confete só aparece no navegador, sem divergência de HTML.
+  const reducedMotion = useSyncExternalStore(
+    subscribeToReducedMotion,
+    () => window.matchMedia(REDUCED_MOTION_QUERY).matches,
+    () => true,
+  );
+  const showConfetti = !reducedMotion && !confettiDone;
 
   return (
     <>
@@ -105,7 +114,7 @@ export default function Home({ totalPosts }) {
       </Head>
 
       {showConfetti && (
-        <ConfettiOverlay onComplete={() => setShowConfetti(false)} />
+        <ConfettiOverlay onComplete={() => setConfettiDone(true)} />
       )}
 
       <div className="page">
@@ -122,14 +131,13 @@ export default function Home({ totalPosts }) {
             <p className="eyebrow">Em construção</p>
 
             <h1 className="hero__title">
-              Estamos reconstruindo o projeto utilizando{" "}
-              <mark>IA</mark>.
+              Estamos reconstruindo o projeto utilizando <mark>IA</mark>.
             </h1>
 
             <p className="hero__lead">
-              Este clone do TabNews está sendo escrito do zero, peça por
-              peça, com apoio de Inteligência Artificial. Enquanto a obra
-              não termina, a conversa continua no site oficial.
+              Este clone do TabNews está sendo escrito do zero, peça por peça,
+              com apoio de Inteligência Artificial. Enquanto a obra não termina,
+              a conversa continua no site oficial.
             </p>
 
             <a
@@ -158,9 +166,7 @@ export default function Home({ totalPosts }) {
                 Não foi possível carregar o número de publicações agora.
               </span>
             )}
-            <span className="stat__source">
-              fonte: API pública do TabNews
-            </span>
+            <span className="stat__source">fonte: API pública do TabNews</span>
           </aside>
         </main>
 

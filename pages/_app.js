@@ -6,9 +6,18 @@ import "../styles/globals.css";
 // ajustadas, evitando que o layout "pule" quando a Poppins carrega.
 const poppins = localFont({
   src: [
-    { path: "../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2", weight: "400" },
-    { path: "../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2", weight: "600" },
-    { path: "../node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2", weight: "800" },
+    {
+      path: "../node_modules/@fontsource/poppins/files/poppins-latin-400-normal.woff2",
+      weight: "400",
+    },
+    {
+      path: "../node_modules/@fontsource/poppins/files/poppins-latin-600-normal.woff2",
+      weight: "600",
+    },
+    {
+      path: "../node_modules/@fontsource/poppins/files/poppins-latin-800-normal.woff2",
+      weight: "800",
+    },
   ],
   display: "swap",
   variable: "--font-poppins",
