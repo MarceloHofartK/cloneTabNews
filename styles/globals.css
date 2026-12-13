@@ -1,26 +1,28 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --purple-900: #1a0039;
-  --purple-800: #330072;
-  --purple-700: #440099;
-  --purple-500: #5310c7;
-  --green: #6bff50;
-  --green-dark: #4ee640;
-  --paper: #f8f7ff;
-  --muted: #b9a9d9;
-  --line: rgba(248, 247, 255, 0.14);
+  /* Paleta "Branco + cobalto" */
+  --bg: #ffffff;
+  --surface: #eef4fb;
+  --deep: #102a43;
+  --accent: #0b5cad;
+  --accent-dark: #094a8c;
+  --on-accent: #ffffff;
+  --text: #102a43;
+  --muted: #486581;
+  --footer-text: #bcccdc;
+  --line: rgba(16, 42, 67, 0.12);
 }
 
 body {
   min-height: 100vh;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  background: var(--purple-800);
-  color: var(--paper);
+  background: var(--bg);
+  color: var(--text);
   -webkit-font-smoothing: antialiased;
 }
 
-::selection { background: var(--green); color: var(--purple-900); }
+::selection { background: var(--accent); color: var(--on-accent); }
 
 .page {
   min-height: 100vh;
@@ -44,7 +46,7 @@ body {
   letter-spacing: -0.02em;
 }
 
-.brand__dot { color: var(--green); }
+.brand__dot { color: var(--accent); }
 
 .brand small {
   margin-left: 0.5rem;
@@ -76,7 +78,7 @@ body {
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 1.25rem;
-  color: var(--green);
+  color: var(--accent);
   font-size: 0.8rem;
   font-weight: 600;
   text-transform: uppercase;
@@ -99,8 +101,8 @@ body {
 
 .hero__title mark {
   padding: 0 0.15em;
-  background: var(--green);
-  color: var(--purple-900);
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 .hero__lead {
@@ -118,20 +120,20 @@ body {
   gap: 0.75rem;
   padding: 0.9rem 1.5rem;
   border-radius: 2px;
-  background: var(--green);
-  color: var(--purple-900);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
   text-decoration: none;
   transition: background 0.15s, box-shadow 0.15s;
 }
 
 .button:hover {
-  background: var(--green-dark);
-  box-shadow: 4px 4px 0 var(--purple-900);
+  background: var(--accent-dark);
+  box-shadow: 4px 4px 0 var(--deep);
 }
 
 .button:focus-visible {
-  outline: 2px solid var(--paper);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -141,15 +143,15 @@ body {
   flex-direction: column;
   gap: 0.5rem;
   padding: 2rem;
-  background: var(--purple-700);
-  border-left: 4px solid var(--green);
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
 }
 
 .stat__value {
   font-size: clamp(2.5rem, 5vw, 3.5rem);
   font-weight: 800;
   line-height: 1;
-  color: var(--green);
+  color: var(--accent);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.03em;
 }
@@ -172,18 +174,18 @@ body {
   height: 1.25rem;
   background: repeating-linear-gradient(
     -45deg,
-    var(--green) 0 1.25rem,
-    var(--purple-900) 1.25rem 2.5rem
+    var(--accent) 0 1.25rem,
+    var(--deep) 1.25rem 2.5rem
   );
 }
 
 /* Rodapé */
 .footer {
   padding: 1.25rem;
-  background: var(--purple-900);
+  background: var(--deep);
   text-align: center;
   font-size: 0.8rem;
-  color: var(--muted);
+  color: var(--footer-text);
 }
 
 @media (max-width: 760px) {

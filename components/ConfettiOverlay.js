@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import Confetti from "react-confetti";
 
 const CONFETTI_DURATION_MS = 6000;
-const CONFETTI_COLORS = ["#6bff50", "#4ee640", "#5310c7", "#8a5cf6", "#f8f7ff"];
+// Tons da paleta "Branco + cobalto"; sem branco, que sumiria no fundo.
+const CONFETTI_COLORS = ["#0b5cad", "#094a8c", "#4f8fd6", "#9cc3ec", "#102a43"];
 
 // Componente isolado: o estado do tamanho da janela e o listener de resize
 // só existem enquanto o confete está na tela, sem re-renderizar a página.
